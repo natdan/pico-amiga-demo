@@ -25,6 +25,9 @@ Demonstrated effects are in manipulating where in the bitmap start for the video
 
 Aside that it uses libblit routines to make changes in the bitmaps - blit fonts and rectangles to the bitmaps.
 
+Boing ball is from here: https://amiga.lychesis.net/specials/ColorCycling.html
+
+
 ## Setup and run
 
 

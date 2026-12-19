@@ -6,6 +6,8 @@ add_executable(pico_amiga_demo
 	audio.h
 	screen_one.h
 	screen_one.c
+	screen_boing.h
+	screen_boing.c
 	screen_two.h
 	screen_two.c
 	font_arial_128.c
@@ -14,6 +16,7 @@ add_executable(pico_amiga_demo
 	ang-font.h
 	sprites_with_ketchup.h
 	sprites_with_ketchup.c
+	boing_ball.h
 	# pparanoy_mod.h
 )
 

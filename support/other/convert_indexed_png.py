@@ -3,15 +3,19 @@ import re
 
 from PIL import Image, ImageFile
 
+
 def to_hex(i: int) -> str:
     if i < 0:
         i = 65536 + i
     return f"0x{i:04x}"
 
-image = Image.open("../../assets/images/ANG-FONT.png")
 
-with open("../../blit_test_hdmi/ang-font.h", "tw") as f:
-    structure_name = "AngFont"
+# image = Image.open("../../assets/images/ANG-FONT.png")
+image = Image.open("../../assets/images/Boing-2.png")
+
+# with open("../../pico_amiga_demo/ang-font.h", "tw") as f:
+with open("../../pico_amiga_demo/boing.h", "tw") as f:
+    structure_name = "Boing"
 
     words_per_line = (image.width // 32) if image.width % 32 == 0 else ((image.width // 32) + 1)
     lines = image.height
@@ -29,7 +33,7 @@ with open("../../blit_test_hdmi/ang-font.h", "tw") as f:
         c for c in p.colors.keys()
     ]
 
-    f.write("#include \"font.h\"\n\n")
+    f.write("#include \"blit.h\"\n\n")
 
     f.write(f"const uint32_t {structure_name}[] = {{\n")
     total_words = 0

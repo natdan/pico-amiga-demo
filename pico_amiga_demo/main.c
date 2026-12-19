@@ -25,6 +25,7 @@
 
 
 #include "screen_one.h"
+#include "screen_boing.h"
 #include "screen_two.h"
 
 #define ALIGNED __attribute__((aligned(4)))
@@ -170,18 +171,22 @@ static void advance_melody(void)
 #define STATE_SCREEN_ONE_FADE_OUT 4
 #define STATE_SCREEN_TWO_PRELUDE 5
 #define STATE_SCREEN_TWO 6
+#define STATE_SCREEN_BOING 7
+#define STATE_SCREEN_BOING_FADE_OUT 8
 #define STATE_STATIC_TOP 50
 
 #define INITIAL_STATE_FRAMES 300  // 5 seconds
 #define SCREEN_ONE_FRAMES 1200  // 20 seconds
 #define STATE_SCREEN_TWO_PRELUDE_TIME 120 // 2 seconds
+#define STATE_SCREEN_BOING_TIME 1200 // 2 seconds
 
 #define UNROLL_CIRCLE_RADIUS 16
 
 volatile uint16_t state = STATE_INITIAL;
-// uint16_t state = STATE_SCREEN_ONE;
-// uint16_t state = STATE_STATIC_TOP;
-// uint16_t state = STATE_SCREEN_TWO_PRELUDE;
+// volatile uint16_t state = STATE_SCREEN_ONE;
+// volatile uint16_t state = STATE_STATIC_TOP;
+// volatile uint16_t state = STATE_SCREEN_TWO_PRELUDE;
+// volatile uint16_t state = STATE_SCREEN_BOING;
 
 uint16_t state_time = 0;
 uint16_t unroll_v = 0;
@@ -228,6 +233,37 @@ uint16_t fade_out_palette[32][16] = {
     { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
     { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 };
+
+void prepare_fade_out_palette(uint16_t *tmp_palette, uint16_t *palette) {
+        for (int i = 0; i < 16; i++) {
+            tmp_palette[i] = palette[i];
+        }
+        for (int p = 0; p < 32; p++) {
+            int r = 0;
+            int g = 0;
+            int b = (31 - p) & 0x1f;
+
+            int c = (b | (g << 5) | (r << 10)) & 0xffff;
+            fade_out_palette[p][0] = c;
+        }
+        for (int i = 1; i < 16; i++) {
+            int sc = palette[i];
+
+            int sr = sc & 0x1f;
+            int sg = (sc >> 5) & 0x1f;
+            int sb = (sc >> 10) & 0x1f;
+
+            for (int p = 0; p < 32; p++) {
+                int r = (sr * (31 - p) / 48) & 0x1f;
+                int g = (sg * (31 - p) / 48) & 0x1f;
+                int b = (sb * (31 - p) / 48) & 0x1f;
+
+                int c = (r | (g << 5) | (b << 10)) & 0xffff;
+                fade_out_palette[p][i] = c;
+            }
+        }
+}
+
 
 void core1_main() {
     printf("Second core started.\n");
@@ -333,6 +369,25 @@ void core1_main() {
                     }
                     if (all_colours_are_zero) {
                         state_time = 0;
+                        // state = STATE_SCREEN_TWO_PRELUDE;
+                        state = STATE_SCREEN_BOING;
+                    }
+                } else if (state == STATE_SCREEN_BOING && state_time >= STATE_SCREEN_BOING_TIME) {
+                    state_time = 0;
+                    state = STATE_SCREEN_BOING_FADE_OUT;
+                    for (int i = 0; i < 16; i++) {
+                        tmp_palette[i] = BoingBall_Palette[i];
+                    }
+                    screen.palette = tmp_palette;
+                } else if (state == STATE_SCREEN_BOING_FADE_OUT) {
+                    bool all_colours_are_zero = true;
+                    for (int i = 0; i < 16; i++) {
+                        if (screen.palette[i] != 0) {
+                            all_colours_are_zero = false;
+                        }
+                    }
+                    if (all_colours_are_zero) {
+                        state_time = 0;
                         state = STATE_SCREEN_TWO_PRELUDE;
                     }
                 } else if (state == STATE_SCREEN_TWO_PRELUDE && state_time >= STATE_SCREEN_TWO_PRELUDE_TIME) {
@@ -344,33 +399,7 @@ void core1_main() {
                     tmp_screen.bp1 = screen.bp1 + (screen.fb_width / FB_WORD_SIZE) * 384;
                     tmp_screen.bp2 = screen.bp2 + (screen.fb_width / FB_WORD_SIZE) * 384;
 
-                    for (int i = 0; i < 16; i++) {
-                        tmp_palette[i] = amiga_font_palette[i];
-                    }
-                    for (int p = 0; p < 32; p++) {
-                        int r = 0;
-                        int g = 0;
-                        int b = (31 - p) & 0x1f;
-
-                        int c = (b | (g << 5) | (r << 10)) & 0xffff;
-                        fade_out_palette[p][0] = c;
-                    }
-                    for (int i = 1; i < 16; i++) {
-                        int sc = amiga_font_palette[i];
-
-                        int sr = sc & 0x1f;
-                        int sg = (sc >> 5) & 0x1f;
-                        int sb = (sc >> 10) & 0x1f;
-
-                        for (int p = 0; p < 32; p++) {
-                            int r = (sr * (31 - p) / 48) & 0x1f;
-                            int g = (sg * (31 - p) / 48) & 0x1f;
-                            int b = (sb * (31 - p) / 48) & 0x1f;
-
-                            int c = (r | (g << 5) | (b << 10)) & 0xffff;
-                            fade_out_palette[p][i] = c;
-                        }
-                    }
+                    prepare_fade_out_palette((uint16_t *)&tmp_palette, (uint16_t *)&amiga_font_palette);
 
                     state_time = 0;
                     state = STATE_SCREEN_TWO;
@@ -441,6 +470,23 @@ void core1_main() {
                             screen.palette[i] = c;
                         }
                     }
+                } else if (state == STATE_SCREEN_BOING) {
+                } else if (state == STATE_SCREEN_BOING_FADE_OUT) {
+                    if (state_time % 2 == 0) {
+                        for (int i = 0; i < 16; i++) {
+                            uint16_t c = screen.palette[i];
+                            int r = c & 0x1f;
+                            int g = (c >> 5) & 0x1f;
+                            int b = (c >> 10) & 0x1f;
+
+                            if (r > 0) { r--; }
+                            if (g > 0) { g--; }
+                            if (b > 0) { b--; }
+                            c = (r | (g << 5) | (b << 10)) & 0xffff;
+                            screen.palette[i] = c;
+                        }
+                    }
+
                 } else if (state == STATE_SCREEN_TWO_PRELUDE) {
 
                 } else if (state == STATE_SCREEN_TWO) {
@@ -641,6 +687,13 @@ void core1_main() {
                             offset,
                             (31 - local_line / 3));
                     }
+                } else if (state == STATE_SCREEN_BOING || state == STATE_SCREEN_BOING_FADE_OUT) {
+                    uint32_t offset = load_line * screen.fb_width / 32;
+                    encode_4bp(
+                        line_buffer,
+                        &screen,
+                        offset,
+                        0);
                 }
             } // else v_scanline between 0 and 20 (vsync_lines) => load_line between -20 and -1
         }
@@ -648,6 +701,7 @@ void core1_main() {
 }
 
 uint32_t last_frame = 0;
+bool prepared_screen_boing = false;
 bool prepared_screen_two = false;
 
 
@@ -734,6 +788,11 @@ int main() {
 
         if (state == STATE_UNROLL || state == STATE_SCREEN_ONE || state == STATE_STATIC_TOP || state == STATE_SCREEN_ONE_PHASE_OUT || state == STATE_SCREEN_ONE_FADE_OUT) {
             draw_first_screen(frame_line);
+        } else if (state == STATE_SCREEN_BOING && !prepared_screen_boing) {
+            prepare_boing_screen(&screen);
+            prepared_screen_boing = true;
+        } else if (state == STATE_SCREEN_BOING || state == STATE_SCREEN_BOING_FADE_OUT) {
+            draw_boing_screen(&screen, frame_line);
         } else if (state == STATE_SCREEN_TWO_PRELUDE && !prepared_screen_two) {
             prepare_second_screen(&screen);
             prepared_screen_two = true;
