@@ -65,6 +65,7 @@ void prepare_first_screen(screen_definition *screen) {
         for (int c = 0; c < 8; c++) {
             // fb_draw_rectangle_a(&FB, 240 + c * 51, 40 + yy, yy, 2, c);
             fb_draw_rectangle(&FB, 50 + c * 51, 40 + yy, yy, 2, c);
+            fb_draw_rectangle(&FB, 50 + (48 - yy) + c * 51, 40 + (48 - yy), yy, 2, c + 8);
         }
     }
 
@@ -75,8 +76,8 @@ void prepare_first_screen(screen_definition *screen) {
     // sprintf(str5_buf, "%10lluus", absolute_time_diff_us(start_time, get_absolute_time()));
 
     // start_time = get_absolute_time();
-    for (int c = 0; c < 8; c++) {
-        fb_draw_rectangle(&FB, 40 + c * 53, 480 - 10, 48, 70, c);
+    for (int c = 0; c < 16; c++) {
+        fb_draw_rectangle(&FB, 40 + c * 27, 480 - 10, 24, 70, c);
     }
     // sprintf(str6_buf, "%10lluus", absolute_time_diff_us(start_time, get_absolute_time()));
 
@@ -184,7 +185,7 @@ void draw_first_screen(int frame_line) {
         int y = get_rand_32() % (boxes_h - 30);
         int w = get_rand_32() % (boxes_w - x);
         int h = get_rand_32() % (boxes_h - y);
-        int c = get_rand_32() & 0x7;
+        int c = get_rand_32() & 0xf;
         fb_draw_rectangle(&FB, x + boxes_x, y + boxes_y, w, h, c);
     }
     while (frame_line < VA_X_POS + clear_h + 10) {
@@ -192,7 +193,7 @@ void draw_first_screen(int frame_line) {
         int y = get_rand_32() % (boxes_h - 30);
         int w = get_rand_32() % (boxes_w - x);
         int h = get_rand_32() % (boxes_h - y);
-        int c = get_rand_32() & 0x7;
+        int c = get_rand_32() & 0xf;
         fb_draw_rectangle(&FB, x + boxes_x, y + boxes_y, w, h, c);
     }
 

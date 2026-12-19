@@ -34,12 +34,14 @@
 
 uint16_t ALIGNED rgb_palette[] = {
     0x0000, 0x7c00, 0x03e0, 0x7fe0,
-    0x001f, 0x7c1f, 0x03ff, 0x7fff
+    0x001f, 0x7c1f, 0x03ff, 0x7fff,
+    0x294a, 0x4000, 0x0200, 0x4200,
+    0x0010, 0x4010, 0x0210, 0x5294,
 };
 
 
 screen_definition ALIGNED screen = {
-    .bitplanes = 3,
+    .bitplanes = 4,
     .bp0 = 0,
     .bp1 = 0,
     .bp2 = 0,
@@ -192,39 +194,39 @@ int16_t _unroll_circle_table[UNROLL_CIRCLE_RADIUS] = {
 };
 
 
-uint16_t fade_out_palette[32][8] = {
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0 }
+uint16_t fade_out_palette[32][16] = {
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 };
 
 void core1_main() {
@@ -265,8 +267,8 @@ void core1_main() {
         .sync_after_di = hdmi_def->sync_after_di
 	};
 
-    uint16_t ALIGNED tmp_palette[] = { 0, 0, 0, 0, 0, 0, 0, 0 };
-    for (int i = 0; i < 8; i++) {
+    uint16_t ALIGNED tmp_palette[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    for (int i = 0; i < 16; i++) {
         tmp_palette[i] = screen.palette[i];
     }
 
@@ -324,7 +326,7 @@ void core1_main() {
                     state = STATE_SCREEN_ONE_FADE_OUT;
                 } else if (state == STATE_SCREEN_ONE_FADE_OUT) {
                     bool all_colours_are_zero = true;
-                    for (int i = 0; i < 8; i++) {
+                    for (int i = 0; i < 16; i++) {
                         if (screen.palette[i] != 0) {
                             all_colours_are_zero = false;
                         }
@@ -342,7 +344,7 @@ void core1_main() {
                     tmp_screen.bp1 = screen.bp1 + (screen.fb_width / FB_WORD_SIZE) * 384;
                     tmp_screen.bp2 = screen.bp2 + (screen.fb_width / FB_WORD_SIZE) * 384;
 
-                    for (int i = 0; i < 8; i++) {
+                    for (int i = 0; i < 16; i++) {
                         tmp_palette[i] = amiga_font_palette[i];
                     }
                     for (int p = 0; p < 32; p++) {
@@ -353,7 +355,7 @@ void core1_main() {
                         int c = (b | (g << 5) | (r << 10)) & 0xffff;
                         fade_out_palette[p][0] = c;
                     }
-                    for (int i = 1; i < 8; i++) {
+                    for (int i = 1; i < 16; i++) {
                         int sc = amiga_font_palette[i];
 
                         int sr = sc & 0x1f;
@@ -426,7 +428,7 @@ void core1_main() {
                     }
                 } else if (state == STATE_SCREEN_ONE_FADE_OUT) {
                     if (state_time % 2 == 0) {
-                        for (int i = 0; i < 8; i++) {
+                        for (int i = 0; i < 16; i++) {
                             uint16_t c = screen.palette[i];
                             int r = c & 0x1f;
                             int g = (c >> 5) & 0x1f;
@@ -515,7 +517,7 @@ void core1_main() {
                             uint16_t last_unroll = total_lines - UNROLL_CIRCLE_RADIUS;
                             if (unroll_v >= last_unroll && load_line >= last_unroll) {
                                 tmp_screen.hdmi_def->h_active_pixels = 32;
-                                encode_3bp(
+                                encode_4bp(
                                     line_buffer,
                                     &tmp_screen,
                                     offset,
@@ -523,7 +525,7 @@ void core1_main() {
 
                                 tmp_screen.hdmi_def->h_active_pixels = screen.hdmi_def->h_active_pixels - 32;
                                 offset = (unroll_v + unroll_v - load_line) * screen.fb_width / 32;
-                                encode_3bp(
+                                encode_4bp(
                                     line_buffer + (UNROLL_CIRCLE_RADIUS - bit_offset) * 2,
                                     &tmp_screen,
                                     offset,
@@ -535,7 +537,7 @@ void core1_main() {
                                 }
 
                                 tmp_screen.hdmi_def->h_active_pixels = 32;
-                                encode_3bp(
+                                encode_4bp(
                                     line_buffer + bit_offset,
                                     &tmp_screen,
                                     offset,
@@ -543,7 +545,7 @@ void core1_main() {
 
                                 tmp_screen.hdmi_def->h_active_pixels = screen.hdmi_def->h_active_pixels - 32;
                                 offset = (unroll_v + unroll_v - load_line) * screen.fb_width / 32;
-                                encode_3bp(
+                                encode_4bp(
                                     line_buffer + UNROLL_CIRCLE_RADIUS * 2 - bit_offset,
                                     &tmp_screen,
                                     offset,
@@ -551,7 +553,7 @@ void core1_main() {
                             }
                         } else {
                             uint32_t offset = load_line * screen.fb_width / 32;
-                            encode_3bp(
+                            encode_4bp(
                                 line_buffer,
                                 &screen,
                                 offset,
@@ -570,7 +572,7 @@ void core1_main() {
                     uint16_t x_offset_bits = x_offset & 31;
 
                     uint32_t offset = x_offset_bytes + (load_line + global_v_offset / VERTICAL_SCROLL_DELAY) * screen.fb_width / 32;
-                    encode_3bp(
+                    encode_4bp(
                         line_buffer,
                         &screen,
                         offset,
@@ -581,7 +583,7 @@ void core1_main() {
                     uint16_t x_offset_bits = x_offset & 31;
 
                     uint32_t offset = x_offset_bytes + (load_line + global_v_offset / VERTICAL_SCROLL_DELAY) * screen.fb_width / 32;
-                    encode_3bp(
+                    encode_4bp(
                         line_buffer,
                         &screen,
                         offset,
@@ -589,7 +591,7 @@ void core1_main() {
                 } else if (state == STATE_SCREEN_TWO) {
                     if (load_line < 384) {
                         uint32_t offset = load_line * screen.fb_width / 32;
-                        encode_3bp(
+                        encode_4bp(
                             line_buffer,
                             &screen,
                             offset, 0);
@@ -621,7 +623,7 @@ void core1_main() {
                             uint16_t local_line = (load_line - 432) * 2; // 0 - 32
                             tmp_palette[0] = local_line;
                         }
-                        encode_3bp(
+                        encode_4bp(
                             line_buffer,
                             &tmp_screen,
                             offset,
@@ -633,7 +635,7 @@ void core1_main() {
                         // uint16_t *palette_ptr = (uint16_t *)&fade_out_palette[local_line];
                         // tmp_screen.palette = palette_ptr;
                         tmp_screen.palette = (uint16_t *)&fade_out_palette[local_line];
-                        encode_3bp(
+                        encode_4bp(
                             line_buffer,
                             &tmp_screen,
                             offset,
@@ -697,11 +699,13 @@ int main() {
     int bp_size = screen.fb_width * screen.fb_height / 8;
 
     // Deliberately allocated in the wrong oder to prove that we are not using bp0 + size of bitplane to get to bp1
-    printf("Allocating bit plane 1 for %d bytes\n", bp_size);
+    printf("Allocating bit plane 4 for %d bytes\n", bp_size);
+    screen.bp3 = malloc(bp_size);
+    printf("Allocating bit plane 3 for %d bytes\n", bp_size);
     screen.bp2 = malloc(bp_size);
     printf("Allocating bit plane 2 for %d bytes\n", bp_size);
     screen.bp1 = malloc(bp_size);
-    printf("Allocating bit plane 3 for %d bytes\n", bp_size);
+    printf("Allocating bit plane 1 for %d bytes\n", bp_size);
     screen.bp0 = malloc(bp_size);
     printf("Bit planes allocated");
 

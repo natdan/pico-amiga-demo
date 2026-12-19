@@ -4,15 +4,16 @@ add_executable(pico_amiga_demo
 	amiga.h
 	amiga.c
 	audio.h
+	screen_one.h
+	screen_one.c
+	screen_two.h
+	screen_two.c
+	font_arial_128.c
 	footsteps_mod.h
 	one_more_amiga_fnt.h
 	ang-font.h
 	sprites_with_ketchup.h
 	sprites_with_ketchup.c
-	screen_one.h
-	screen_one.c
-	screen_two.h
-	screen_two.c
 	# pparanoy_mod.h
 )
 
