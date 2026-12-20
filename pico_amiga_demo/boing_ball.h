@@ -1,6 +1,6 @@
 #include "blit.h"
 
-const uint32_t __in_flash("BoingBall") BoingBall[] = {
+const uint32_t BoingBall[] = {
     0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
     0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
     0x00000000, 0x00000000, 0x00000000, 0x0001FF80, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
@@ -812,9 +812,10 @@ uint16_t ALIGNED BoingBall_RBG555_Palette[] = {
     0x7ee0, 0x7f7b, 0x45c4, 0x7c00
 };
 
-unsigned int BoingBall_words_per_line = 8;
-unsigned int BoingBall_lines = 200;
-unsigned int BoingBall_words_per_bitplane = 1600;
-unsigned int BoingBall_bitplanes = 4;
-unsigned int BoingBall_len = 25600;
-unsigned int BoingBall_words = 6400;
+#define BoingBall_words_per_line 8
+#define BoingBall_width 256
+#define BoingBall_lines 200
+#define BoingBall_words_per_bitplane 1600
+#define BoingBall_bitplanes 4
+#define BoingBall_len 25600
+#define BoingBall_words 6400

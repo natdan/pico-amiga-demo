@@ -106,7 +106,7 @@ void prepare_first_screen(screen_definition *screen) {
     printf("Prepared first screen\n");
 }
 
-void draw_first_screen(int frame_line) {
+void draw_first_screen(volatile int *frame_line) {
     delay--;
     if (delay <= 0) {
         delay = DELAY;
@@ -188,7 +188,7 @@ void draw_first_screen(int frame_line) {
         int c = get_rand_32() & 0xf;
         fb_draw_rectangle(&FB, x + boxes_x, y + boxes_y, w, h, c);
     }
-    while (frame_line < VA_X_POS + clear_h + 10) {
+    while (*frame_line < VA_X_POS + clear_h + 10) {
         int x = get_rand_32() % (boxes_w - 30);
         int y = get_rand_32() % (boxes_h - 30);
         int w = get_rand_32() % (boxes_w - x);

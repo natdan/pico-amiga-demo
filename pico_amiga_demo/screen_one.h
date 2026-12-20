@@ -5,7 +5,7 @@
 
 void prepare_first_screen(screen_definition *screen);
 
-void draw_first_screen(int frame_line);
+void draw_first_screen(volatile int *frame_line);
 
 #endif
 

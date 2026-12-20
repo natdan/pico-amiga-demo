@@ -11,11 +11,11 @@ def to_hex(i: int) -> str:
 
 
 # image = Image.open("../../assets/images/ANG-FONT.png")
-image = Image.open("../../assets/images/Boing-2.png")
+image = Image.open("../../assets/images/Boing.png")
 
 # with open("../../pico_amiga_demo/ang-font.h", "tw") as f:
-with open("../../pico_amiga_demo/boing.h", "tw") as f:
-    structure_name = "Boing"
+with open("../../pico_amiga_demo/boing_ball.h", "tw") as f:
+    structure_name = "BoingBall"
 
     words_per_line = (image.width // 32) if image.width % 32 == 0 else ((image.width // 32) + 1)
     lines = image.height
@@ -99,9 +99,10 @@ with open("../../pico_amiga_demo/boing.h", "tw") as f:
             f.write("\n")
     f.write("};\n")
     f.write("\n")
-    f.write(f"unsigned int {structure_name}_words_per_line = {words_per_line};\n")
-    f.write(f"unsigned int {structure_name}_lines = {lines};\n")
-    f.write(f"unsigned int {structure_name}_words_per_bitplane = {words_per_line * lines};\n")
-    f.write(f"unsigned int {structure_name}_bitplanes = {bitplanes};\n")
-    f.write(f"unsigned int {structure_name}_len = {total_bytes};\n")
-    f.write(f"unsigned int {structure_name}_words = {total_words};\n")
+    f.write(f"#define {structure_name}_words_per_line {words_per_line}\n")
+    f.write(f"#define {structure_name}_width {words_per_line * 32}\n")
+    f.write(f"#define {structure_name}_lines {lines}\n")
+    f.write(f"#define {structure_name}_words_per_bitplane {words_per_line * lines}\n")
+    f.write(f"#define {structure_name}_bitplanes {bitplanes}\n")
+    f.write(f"#define {structure_name}_len {total_bytes}\n")
+    f.write(f"#define {structure_name}_words {total_words}\n")

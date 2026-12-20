@@ -7,7 +7,7 @@ extern uint16_t BoingBall_Palette[];
 
 void prepare_boing_screen(screen_definition *screen);
 
-void draw_boing_screen(screen_definition *screen, int frame_line);
+void draw_boing_screen(screen_definition *screen, volatile int *frame_line);
 
 #endif
 

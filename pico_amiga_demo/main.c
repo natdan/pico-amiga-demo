@@ -110,7 +110,8 @@ static int melody_index = 0;
 static int global_v_offset = 0;
 static int global_v_offset_direction = 1;
 
-static int global_h_offset = 0;
+//static int global_h_offset = 0;
+static int global_h_offset = -900;
 static int global_h_offset_direction = 1;
 
 
@@ -182,11 +183,11 @@ static void advance_melody(void)
 
 #define UNROLL_CIRCLE_RADIUS 16
 
-volatile uint16_t state = STATE_INITIAL;
+// volatile uint16_t state = STATE_INITIAL;
 // volatile uint16_t state = STATE_SCREEN_ONE;
 // volatile uint16_t state = STATE_STATIC_TOP;
 // volatile uint16_t state = STATE_SCREEN_TWO_PRELUDE;
-// volatile uint16_t state = STATE_SCREEN_BOING;
+volatile uint16_t state = STATE_SCREEN_BOING;
 
 uint16_t state_time = 0;
 uint16_t unroll_v = 0;
@@ -371,6 +372,8 @@ void core1_main() {
                         state_time = 0;
                         // state = STATE_SCREEN_TWO_PRELUDE;
                         state = STATE_SCREEN_BOING;
+                        global_h_offset = -900; // 15 seconds - while whole screen lasts 20 seconds
+                        global_h_offset_direction = 2;
                     }
                 } else if (state == STATE_SCREEN_BOING && state_time >= STATE_SCREEN_BOING_TIME) {
                     state_time = 0;
@@ -471,6 +474,7 @@ void core1_main() {
                         }
                     }
                 } else if (state == STATE_SCREEN_BOING) {
+                    global_h_offset += global_h_offset_direction;
                 } else if (state == STATE_SCREEN_BOING_FADE_OUT) {
                     if (state_time % 2 == 0) {
                         for (int i = 0; i < 16; i++) {
@@ -688,12 +692,23 @@ void core1_main() {
                             (31 - local_line / 3));
                     }
                 } else if (state == STATE_SCREEN_BOING || state == STATE_SCREEN_BOING_FADE_OUT) {
-                    uint32_t offset = load_line * screen.fb_width / 32;
+                    int adjusted_global_h_offset = global_h_offset;
+                    if (adjusted_global_h_offset < 0) {
+                        adjusted_global_h_offset = 0;
+                    } else if (adjusted_global_h_offset > 480) {
+                        adjusted_global_h_offset = 480;
+                    }
+
+                    uint16_t x_offset = adjusted_global_h_offset;
+                    uint16_t x_offset_bytes = x_offset >> 5;
+                    uint16_t x_offset_bits = x_offset & 31;
+                    uint32_t offset = x_offset_bytes + load_line * screen.fb_width / 32;
+
                     encode_4bp(
                         line_buffer,
                         &screen,
                         offset,
-                        0);
+                        x_offset_bits);
                 }
             } // else v_scanline between 0 and 20 (vsync_lines) => load_line between -20 and -1
         }
@@ -787,12 +802,12 @@ int main() {
 	while (true) {
 
         if (state == STATE_UNROLL || state == STATE_SCREEN_ONE || state == STATE_STATIC_TOP || state == STATE_SCREEN_ONE_PHASE_OUT || state == STATE_SCREEN_ONE_FADE_OUT) {
-            draw_first_screen(frame_line);
+            draw_first_screen(&frame_line);
         } else if (state == STATE_SCREEN_BOING && !prepared_screen_boing) {
             prepare_boing_screen(&screen);
             prepared_screen_boing = true;
         } else if (state == STATE_SCREEN_BOING || state == STATE_SCREEN_BOING_FADE_OUT) {
-            draw_boing_screen(&screen, frame_line);
+            draw_boing_screen(&screen, &frame_line);
         } else if (state == STATE_SCREEN_TWO_PRELUDE && !prepared_screen_two) {
             prepare_second_screen(&screen);
             prepared_screen_two = true;

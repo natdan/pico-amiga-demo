@@ -395,7 +395,8 @@ void draw_char(
             sx, sy,
             AMIGA_FONT_WIDTH, AMIGA_FONT_HEIGHT,
             AMIGA_FONT_WORDS_PER_LINE,
-            amiga_font + AMIGA_FONT_WORDS_PER_BITPLANE * i);
+            amiga_font + AMIGA_FONT_WORDS_PER_BITPLANE * i,
+            BLIT_OP_NORMAL);
     }
 }
 
@@ -422,7 +423,8 @@ void draw_second_screen(screen_definition *screen, bool double_buffer_one_for_sc
             screen->hdmi_def->h_active_pixels + AMIGA_FONT_WIDTH + AMIGA_FONT_SPACING * 2 + 32,
             64,
             FB.words_per_line,
-            FB.bp[i]);
+            FB.bp[i],
+            BLIT_OP_NORMAL);
     }
 
     scrolled_pixels += scroll_speed;
