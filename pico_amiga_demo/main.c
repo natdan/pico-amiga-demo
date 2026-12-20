@@ -110,8 +110,8 @@ static int melody_index = 0;
 static int global_v_offset = 0;
 static int global_v_offset_direction = 1;
 
-//static int global_h_offset = 0;
-static int global_h_offset = -900;
+static int global_h_offset = 0;
+// static int global_h_offset = -900;
 static int global_h_offset_direction = 1;
 
 
@@ -183,11 +183,11 @@ static void advance_melody(void)
 
 #define UNROLL_CIRCLE_RADIUS 16
 
-// volatile uint16_t state = STATE_INITIAL;
+volatile uint16_t state = STATE_INITIAL;
 // volatile uint16_t state = STATE_SCREEN_ONE;
 // volatile uint16_t state = STATE_STATIC_TOP;
 // volatile uint16_t state = STATE_SCREEN_TWO_PRELUDE;
-volatile uint16_t state = STATE_SCREEN_BOING;
+// volatile uint16_t state = STATE_SCREEN_BOING;
 
 uint16_t state_time = 0;
 uint16_t unroll_v = 0;
@@ -372,7 +372,7 @@ void core1_main() {
                         state_time = 0;
                         // state = STATE_SCREEN_TWO_PRELUDE;
                         state = STATE_SCREEN_BOING;
-                        global_h_offset = -900; // 15 seconds - while whole screen lasts 20 seconds
+                        global_h_offset = -2000; // 15 seconds - while whole screen lasts 20 seconds
                         global_h_offset_direction = 2;
                     }
                 } else if (state == STATE_SCREEN_BOING && state_time >= STATE_SCREEN_BOING_TIME) {
@@ -695,8 +695,8 @@ void core1_main() {
                     int adjusted_global_h_offset = global_h_offset;
                     if (adjusted_global_h_offset < 0) {
                         adjusted_global_h_offset = 0;
-                    } else if (adjusted_global_h_offset > 480) {
-                        adjusted_global_h_offset = 480;
+                    } else if (adjusted_global_h_offset > 240) {
+                        adjusted_global_h_offset = 240;
                     }
 
                     uint16_t x_offset = adjusted_global_h_offset;
