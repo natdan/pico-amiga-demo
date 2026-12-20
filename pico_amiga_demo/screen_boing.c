@@ -64,7 +64,10 @@ void prepare_boing_screen(screen_definition *screen) {
         FB.bp[0],
         BLIT_OP_NORMAL);
 
-    fb_draw_rectangle(&FB, boing_screen_w, 200, boing_w, boing_h, 0);
+    fb_draw_rectangle(&FB,
+        boing_screen_w, 200,
+        boing_w, boing_h,
+        1);
 
     for (int i = 0; i < BoingBall_bitplanes; i++) {
         fb_blit(
@@ -75,23 +78,8 @@ void prepare_boing_screen(screen_definition *screen) {
             boing_w, boing_h,
             BoingBall_words_per_line,
             BoingBall + BoingBall_words_per_bitplane * i,
-            BLIT_OP_OR);
+            BLIT_OP_NOT_AND);
     }
-
-    fb_draw_rectangle(&FB,
-        boing_screen_w, 400,
-        boing_w, boing_h,
-        1);
-
-    fb_blit(
-        boing_screen_w, 400,
-        FB.words_per_line,
-        FB.bp[0],
-        boing_screen_w, 200,
-        boing_w, boing_h,
-        FB.words_per_line,
-        FB.bp[0],
-        BLIT_OP_EOR);
 
     printf("Prepared boing screen\n");
 }
@@ -165,7 +153,7 @@ void draw_boing_screen(screen_definition *screen, volatile int *frame_line) {
         boing_x, boing_y,
         FB.words_per_line,
         FB.bp[0],
-        boing_screen_w, 400,
+        boing_screen_w, 200,
         boing_w, boing_h,
         FB.words_per_line,
         FB.bp[0],
