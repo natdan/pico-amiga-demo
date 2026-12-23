@@ -16,18 +16,6 @@
 // #define AMIGA_FONT_HEIGHT 28
 // #define AMIGA_FONT_CHARS_PER_LINE 10
 
-#include "ang-font.h"
-static uint32_t *amiga_font = (uint32_t *)&AngFont;
-#define AMIGA_FONT_WORDS_PER_BITPLANE AngFont_words_per_bitplane
-#define AMIGA_FONT_PALETTE AngFont_RBG555_Palette
-#define AMIGA_FONT_WORDS_PER_LINE AngFont_words_per_line
-#define AMIGA_FONT_SPACING 1
-#define AMIGA_FONT_WIDTH 32
-#define AMIGA_FONT_HEIGHT 25
-#define AMIGA_FONT_CHARS_PER_LINE 10
-
-uint16_t amiga_font_palette[16];
-
 
 int16_t _sine_table[16] = {
     0, 1, 3, 4, 6, 7, 8, 10,
@@ -263,13 +251,32 @@ typedef struct {
 #define NUMBER_OF_STARS 500
 star stars[NUMBER_OF_STARS] = {};
 
+
+#include "ang-font.h"
+static uint32_t *amiga_font = (uint32_t *)&AngFont;
+#define AMIGA_FONT_WORDS_PER_BITPLANE AngFont_words_per_bitplane
+#define AMIGA_FONT_PALETTE AngFont_RBG555_Palette
+#define AMIGA_FONT_WORDS_PER_LINE AngFont_words_per_line
+#define AMIGA_FONT_SPACING 1
+#define AMIGA_FONT_WIDTH 32
+#define AMIGA_FONT_HEIGHT 25
+#define AMIGA_FONT_CHARS_PER_LINE 10
+
+#define FONT_SIN_FACTOR 1
+
+uint16_t amiga_font_palette[16];
+
 int scrolled_pixels = 0;
 int scroll_speed = 4;
 int scroll_text_ptr = 0;
 int scroll_sin_pos = -1;
-char *scroll_text = "                                         "
-                    "HELLO 2027! "
-                    "\x08 And now lots of wavy text that goes on and on until someone turns the waves off\x09 like this...   \n";
+int scroll_sin_char_offset = 0;
+int scroll_sin_char_offset_frame = 0;
+
+char *scroll_text =
+    "                                        " // 40 chars
+    "HELLO 2027! "
+    "\x08 And now lots of wavy text that goes on and on until someone turns the waves off\x09 like this...                    \n";
 
 int max_stars_per_frame = 100;
 int new_stars_per_frame = 25;
@@ -414,60 +421,77 @@ void draw_second_screen(screen_definition *screen, bool double_buffer_one_for_sc
         screen_dy = 384;
     }
 
-    for (int i = 0; i < 3; i++) {
-        fb_blit(
-            0, screen_dy,
-            FB.words_per_line,
-            FB.bp[i],
-            scroll_speed, screen_sy,
-            screen->hdmi_def->h_active_pixels + AMIGA_FONT_WIDTH + AMIGA_FONT_SPACING * 2 + 32,
-            64,
-            FB.words_per_line,
-            FB.bp[i],
-            BLIT_OP_NORMAL);
-    }
+    fb_draw_rectangle(&FB, 0, screen_dy, screen->hdmi_def->h_active_pixels + 64 + 32, 64, 0);
 
     scrolled_pixels += scroll_speed;
 
     if (scrolled_pixels >= AMIGA_FONT_WIDTH + AMIGA_FONT_SPACING) { // AMIGA_FONT_WIDTH + 3 extra pixels for spacing
         bool char_is_command = true;
         char c;
+        scroll_text_ptr++;
         while (char_is_command) {
-            c = scroll_text[scroll_text_ptr++];
+            c = scroll_text[scroll_text_ptr];
             if (c == '\x08') {
                 scroll_sin_pos = 0;
-                // printf("Detected TAB - wavy text\n");
+                scroll_text_ptr++;
             } else if (c == '\x09') {
                 scroll_sin_pos = -1;
-                // printf("Detected \x09 - stopping wavy text\n");
+                scroll_text_ptr++;
+            } else if (c == '\n') {
+                scroll_text_ptr = 40; // Skip initial spaces added for sprites effects
+                scroll_text_ptr++;
             } else {
                 char_is_command = false;
             }
         }
 
-        int xo = 16;
-        if (scroll_sin_pos >= 0 && scroll_sin_pos < 16) {
-            xo = 16 - _sine_table[scroll_sin_pos];
-            scroll_sin_pos += 4;
-        } else if (scroll_sin_pos >= 16 && scroll_sin_pos < 32) {
-            xo = 16 - _sine_table[31 - scroll_sin_pos];
-            scroll_sin_pos += 4;
-        } else if (scroll_sin_pos >= 32 && scroll_sin_pos < 48) {
-            xo = 16 + _sine_table[scroll_sin_pos - 32];
-            scroll_sin_pos += 4;
-        } else if (scroll_sin_pos >= 48 && scroll_sin_pos < 64) {
-            xo = 16 + _sine_table[63 - scroll_sin_pos];
-            scroll_sin_pos += 4;
-        }
-        if (scroll_sin_pos >= 64) {
-            scroll_sin_pos = 0;
-        }
-
-        draw_char(c, screen->hdmi_def->h_active_pixels + 32, screen_dy + xo);
-        if (scroll_text[scroll_text_ptr] == '\n') {
-            scroll_text_ptr = 0;
-        }
         scrolled_pixels = 0;
+        if (scroll_sin_pos >= 0) {
+            scroll_sin_pos++;
+            if (scroll_sin_pos >= 64) {
+                scroll_sin_pos = 0;
+            }
+        }
     }
 
+    int pos = scroll_sin_pos + scroll_sin_char_offset;
+    pos = pos % 64;
+
+    int p = scroll_text_ptr;
+    int tx = screen->hdmi_def->h_active_pixels + 64 - scrolled_pixels;
+    int ty = screen_dy;
+    while (tx > 0) {
+        char c = ' ';
+        bool char_is_drawn = false;
+        while (p >= 0 && !char_is_drawn) {
+            c = scroll_text[p];
+            if (c >= ' ') {
+                int xo = 16;
+                if (scroll_sin_pos >=0) {
+                    if (pos >= 0 && pos < 16 * FONT_SIN_FACTOR) {
+                        xo = 16 - _sine_table[pos / FONT_SIN_FACTOR];
+                        pos += 1;
+                    } else if (pos >= 16 * FONT_SIN_FACTOR && pos < 32 * FONT_SIN_FACTOR) {
+                        xo = 16 - _sine_table[31 - pos / FONT_SIN_FACTOR];
+                        pos += 1;
+                    } else if (pos >= 32 * FONT_SIN_FACTOR && pos < 48 * FONT_SIN_FACTOR) {
+                        xo = 16 + _sine_table[pos / FONT_SIN_FACTOR - 32];
+                        pos += 1;
+                    } else if (pos >= 48 * FONT_SIN_FACTOR && pos < 64 * FONT_SIN_FACTOR) {
+                        xo = 16 + _sine_table[63 - pos / FONT_SIN_FACTOR];
+                        pos += 1;
+                    }
+                    pos = pos % 64;
+                }
+                draw_char(c, tx, ty + xo);
+                char_is_drawn = true;
+            }
+            p--;
+        }
+        tx -= AMIGA_FONT_WIDTH + AMIGA_FONT_SPACING;
+        pos += 2;
+        pos = pos % 64;
+    }
+    scroll_sin_char_offset += 1;
+    scroll_sin_char_offset = scroll_sin_char_offset % 64;
 }

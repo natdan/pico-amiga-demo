@@ -183,10 +183,10 @@ static void advance_melody(void)
 
 #define UNROLL_CIRCLE_RADIUS 16
 
-volatile uint16_t state = STATE_INITIAL;
+// volatile uint16_t state = STATE_INITIAL;
 // volatile uint16_t state = STATE_SCREEN_ONE;
 // volatile uint16_t state = STATE_STATIC_TOP;
-// volatile uint16_t state = STATE_SCREEN_TWO_PRELUDE;
+volatile uint16_t state = STATE_SCREEN_TWO_PRELUDE;
 // volatile uint16_t state = STATE_SCREEN_BOING;
 
 uint16_t state_time = 0;
@@ -495,13 +495,13 @@ void core1_main() {
 
                 } else if (state == STATE_SCREEN_TWO) {
                     if (double_buffer_one_for_screen_two) {
-                        tmp_screen.bp0 = screen.bp0 + (screen.fb_width / FB_WORD_SIZE) * 384;
-                        tmp_screen.bp1 = screen.bp1 + (screen.fb_width / FB_WORD_SIZE) * 384;
-                        tmp_screen.bp2 = screen.bp2 + (screen.fb_width / FB_WORD_SIZE) * 384;
+                        tmp_screen.bp0 = screen.bp0 + (screen.fb_width / FB_WORD_SIZE) * 384 + 1;
+                        tmp_screen.bp1 = screen.bp1 + (screen.fb_width / FB_WORD_SIZE) * 384 + 1;
+                        tmp_screen.bp2 = screen.bp2 + (screen.fb_width / FB_WORD_SIZE) * 384 + 1;
                     } else {
-                        tmp_screen.bp0 = screen.bp0 + (screen.fb_width / FB_WORD_SIZE) * (384 + 64);
-                        tmp_screen.bp1 = screen.bp1 + (screen.fb_width / FB_WORD_SIZE) * (384 + 64);
-                        tmp_screen.bp2 = screen.bp2 + (screen.fb_width / FB_WORD_SIZE) * (384 + 64);
+                        tmp_screen.bp0 = screen.bp0 + (screen.fb_width / FB_WORD_SIZE) * (384 + 64) + 1;
+                        tmp_screen.bp1 = screen.bp1 + (screen.fb_width / FB_WORD_SIZE) * (384 + 64) + 1;
+                        tmp_screen.bp2 = screen.bp2 + (screen.fb_width / FB_WORD_SIZE) * (384 + 64) + 1;
                     }
                     double_buffer_one_for_screen_two = !double_buffer_one_for_screen_two;
                     tmp_screen.palette = tmp_palette;
@@ -678,8 +678,8 @@ void core1_main() {
                             &tmp_screen,
                             offset,
                             x_offset_bits);
-                    } else {
-                        uint16_t scroll_line = (479 - load_line); // 384 + (31 - (load_line - 448))
+                    } else if (load_line < 472) {
+                        uint16_t scroll_line = (472 - load_line); // 384 + (31 - (load_line - 448))
                         uint32_t offset = scroll_line * 2 * screen.fb_width / 32;
                         uint16_t local_line = load_line - 448;
                         // uint16_t *palette_ptr = (uint16_t *)&fade_out_palette[local_line];
@@ -690,6 +690,10 @@ void core1_main() {
                             &tmp_screen,
                             offset,
                             (31 - local_line / 3));
+                    } else {
+                        uint16_t local_line = load_line - 448;
+                        tmp_screen.palette = (uint16_t *)&fade_out_palette[local_line];
+                        memset(line_buffer, 0, 640 * 2 + 32);
                     }
                 } else if (state == STATE_SCREEN_BOING || state == STATE_SCREEN_BOING_FADE_OUT) {
                     int adjusted_global_h_offset = global_h_offset;
